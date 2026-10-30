@@ -15,4 +15,7 @@ data/*
 !data/toptagging_mini.npz
 runs/
 checkpoints/
+/results/
+/reproduced/
+/tables/
 *.pt
