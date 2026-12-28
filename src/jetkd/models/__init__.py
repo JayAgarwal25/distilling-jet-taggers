@@ -16,6 +16,7 @@ from jetkd.models.mipart import MIParTTagger
 from jetkd.models.omnilearned import OmniLearnedS
 from jetkd.models.part import ParTTagger
 from jetkd.models.particle_transformer import ParTTeacher
+from jetkd.models.sized import SIZES, SizedLGATrSlim, SizedParT, SizedTransformer
 from jetkd.models.transformer import TransformerTagger
 
 
@@ -52,6 +53,10 @@ MODELS = {
     # depth study: only the block count of the student changes
     **{f"transformer_200k_L{n}": _transformer(6, blocks=n, mlp=2) for n in (0, 1, 2, 3, 4, 6, 8)},
     **{f"lgatr_slim_200k_L{n}": _slim(12, 48, heads=4, blocks=n) for n in (1, 2, 3, 4, 6, 8, 10)},
+    # tagging-guide's variable-size models, not in the paper
+    **{f"tr_{n}": partial(SizedTransformer, size=n) for n in SIZES},
+    **{f"part_{n}": partial(SizedParT, size=n) for n in SIZES},
+    **{f"slim_{n}": partial(SizedLGATrSlim, size=n) for n in SIZES},
 }
 
 

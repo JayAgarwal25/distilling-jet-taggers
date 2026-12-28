@@ -37,7 +37,8 @@ def padded_tokens(p4: torch.Tensor, dtype: torch.dtype):
 
 
 class LGATrSlimTagger(nn.Module):
-    """`float64` computes the features from float64 momenta, as for the L-GATr-slim teacher."""
+    """`float64` computes the features from float64 momenta, as for the L-GATr-slim teacher.
+    Checkpoints from lgatr 2.0.0 still load, but give other logits, as the norm has changed since."""
 
     padded = False   # jets padded to the longest one instead of packed; an execution setting, same weights
 
