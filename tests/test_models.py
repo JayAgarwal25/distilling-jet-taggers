@@ -35,6 +35,18 @@ PARAMETERS = {
     "transformer_deep_200k": 84_449,
     "transformer_deep_20k": 16_465,
     "transformer_deep_2k": 1_237,
+    "tr_-1": 250_625,
+    "tr_-2": 42_689,
+    "tr_-3": 8_369,
+    "tr_-4": 1_537,
+    "part_-1": 249_745,
+    "part_-2": 42_321,
+    "part_-3": 8_189,
+    "part_-4": 1_487,
+    "slim_-1": 268_113,
+    "slim_-2": 45_449,
+    "slim_-3": 8_829,
+    "slim_-4": 1_595,
 }
 
 
@@ -61,7 +73,8 @@ def test_reference_models(name, n):
 
 
 @pytest.mark.parametrize("name", ["transformer_200k", "part_200k", "mipart_200k", "lgatr_slim_200k",
-                                  "lorentznet_200k", "lgatr", "deepsets_mp"])
+                                  "lorentznet_200k", "lgatr", "deepsets_mp",
+                                  "tr_-3", "part_-3", "slim_-3"])
 def test_one_logit_per_jet_independent_of_the_batch(name, batch):
     model = build(name).eval()
     with torch.no_grad():

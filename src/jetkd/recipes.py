@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass
 
 import torch
 
+from jetkd.models.sized import SIZES
 from jetkd.ranger import Ranger
 
 
@@ -40,6 +41,15 @@ def _size(size: str, fname: str, batch_size: int, lr: float, weight_decay: float
                   "AdamW", lr, weight_decay, "cosine", batch_size, 200_000, 5_000)
 
 
+def _topmini(size: int) -> Recipe:
+    """Batch size and lr double with each step down in size, at lr * weight decay = 1e-4.
+    Cosine annealing and clipping at 1 instead of the source's OneCycle without clipping, with the same results."""
+    k = 2 ** -size
+    return Recipe(f"topmini_{size}", "tagging-guide/config/training/topmini.yaml",
+                  "AdamW", 5e-4 * k, 0.2 / k, "cosine", 128 * k, 200_000, 5_000,
+                  squeeze_bias_rule=True)
+
+
 RECIPES = {r.name: r for r in [
     _size("200k", "100k", 256, 1e-3, 0.1),
     _size("20k", "10k", 512, 3e-3, 0.0),
@@ -54,11 +64,14 @@ RECIPES = {r.name: r for r in [
            "Lion", 3e-5, 2.0, "cosine", 128, 200_000, 5_000, squeeze_bias_rule=True),
     Recipe("lorentznet", "lloca-experiments/config/training/top_lorentznet.yaml",
            "AdamW", 1e-3, 0.01, "cosine", 128, 336_000, 9_600),
+    *(_topmini(n) for n in SIZES),
 ]}
 
 
 def recipe_for(model: str) -> Recipe:
     """The recipe of a model. Depth variants (`_L<n>`) keep the recipe of their base model."""
+    if model.startswith(("tr_", "part_-", "slim_")):
+        return RECIPES[f"topmini_{model.split('_')[1]}"]
     base = model.split("_L")[0]
     if base.startswith(("transformer", "lgatr_slim_deep")):
         return RECIPES[f"size_{base.rsplit('_', 1)[1]}"]

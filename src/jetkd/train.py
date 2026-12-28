@@ -90,6 +90,12 @@ class Trainer:
         np.random.seed(cfg.seed)
         random.seed(cfg.seed)   # ParT and MIParT trim sequences with Python's random
         self.model = build(cfg.model).to(self.device)
+        # the random trimming of the ParT teacher and MIParT does not compile
+        if self.device.type == "cuda" and cfg.model not in ("part", "mipart", "mipart_200k"):
+            if hasattr(self.model, "net"):
+                self.model.net.compile(dynamic=True)
+            elif hasattr(self.model, "body"):   # part_200k
+                self.model.body = torch.compile(self.model.body, dynamic=True)
         self.data = {s: TopTaggingSplit(s, cfg.data, cfg.limit) for s in ("train", "val")}
         self.teacher_logits = (load_teacher_logits(cfg.teacher_logits, self.data["train"].label)
                                if cfg.teacher else None)
